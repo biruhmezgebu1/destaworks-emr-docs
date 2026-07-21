@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DestaWorks EMR — Lifecycle Walkthrough</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;0,600;0,700;1,400&family=Geist+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1D1D1F; --accent:#0E6E6B; --sea:#5BA8A0; --gold:#C4A64B; --warn:#8A4B08;
+    --g1:#48484D; --g2:#6E6E73; --g3:#A6A6AD; --hair:#E3E3E8; --panel:#F5F5F7; --tealpanel:#EAF1F0;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Instrument Sans',system-ui,sans-serif;color:var(--ink);background:#FFFFFF;min-height:100vh;display:flex;flex-direction:column}
+  .mono{font-family:'Geist Mono',monospace}
+
+  header{padding:28px 40px 0}
+  .eyebrow{font-family:'Geist Mono',monospace;font-size:10px;letter-spacing:2.4px;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:6px}
+  h1{font-size:30px;font-weight:700;letter-spacing:-0.6px;line-height:1.05}
+  .dek{font-size:13px;color:var(--g2);margin-top:4px;max-width:720px}
+
+  .tabs{display:flex;gap:8px;padding:18px 40px 0;flex-wrap:wrap}
+  .tab{font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;font-weight:700;
+    padding:9px 16px;border-radius:999px;border:1px solid var(--hair);background:#fff;color:var(--g2);cursor:pointer;transition:all .15s}
+  .tab:hover{border-color:var(--accent);color:var(--accent)}
+  .tab.active{background:var(--ink);border-color:var(--ink);color:#fff}
+
+  main{flex:1;display:flex;flex-direction:column;padding:22px 40px 8px;max-width:1200px;width:100%;margin:0 auto}
+
+  .stage{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
+  @media(max-width:900px){.stage{grid-template-columns:1fr}}
+
+  .card{border-radius:16px;padding:26px 28px;color:#fff;min-height:280px;display:flex;flex-direction:column;position:relative;transition:background .2s}
+  .card .stepno{font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:1.5px;font-weight:700;opacity:.85}
+  .card h2{font-size:26px;font-weight:700;letter-spacing:-0.4px;margin:6px 0 4px}
+  .card .lens{display:inline-block;font-family:'Geist Mono',monospace;font-size:9px;letter-spacing:1.2px;text-transform:uppercase;font-weight:700;
+    background:rgba(255,255,255,.18);border-radius:999px;padding:3px 10px;margin-bottom:14px;width:max-content}
+  .card .body{font-size:14.5px;line-height:1.6;opacity:.95}
+  .card .dies{margin-top:auto;padding-top:16px;font-size:12.5px;line-height:1.5;opacity:.85}
+  .card .dies b{font-family:'Geist Mono',monospace;font-size:9.5px;letter-spacing:1.2px;text-transform:uppercase}
+  .card .rel{position:absolute;top:22px;right:24px;font-family:'Geist Mono',monospace;font-size:9px;letter-spacing:1.2px;font-weight:700;
+    background:rgba(255,255,255,.2);border-radius:999px;padding:3px 10px}
+  .c-sea{background:var(--sea)} .c-teal{background:var(--accent)} .c-ink{background:var(--ink)} .c-gold{background:var(--gold)}
+  .c-gray{background:#E4E4E9;color:var(--ink)} .c-gray .lens{background:rgba(0,0,0,.07)} .c-gray .rel{background:rgba(0,0,0,.08)}
+
+  .mapside .maptitle{font-family:'Geist Mono',monospace;font-size:9.5px;letter-spacing:1.6px;text-transform:uppercase;color:var(--g3);font-weight:700;margin-bottom:10px}
+  .minimap{display:flex;flex-direction:column;gap:5px;max-height:380px;overflow-y:auto;padding-right:6px}
+  .mini{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;border:1px solid transparent;cursor:pointer;transition:all .12s;background:var(--panel)}
+  .mini:hover{border-color:var(--accent)}
+  .mini.current{background:var(--tealpanel);border-color:var(--accent)}
+  .mini.done{opacity:.55}
+  .mini .dot{font-family:'Geist Mono',monospace;font-size:10px;font-weight:700;color:#fff;background:var(--g3);border-radius:999px;min-width:22px;height:22px;display:flex;align-items:center;justify-content:center}
+  .mini.current .dot{background:var(--accent)}
+  .mini .mt{font-size:13px;font-weight:600;letter-spacing:-0.1px}
+  .mini .mrel{margin-left:auto;font-family:'Geist Mono',monospace;font-size:8.5px;letter-spacing:1px;color:var(--warn);font-weight:700}
+
+  .controls{display:flex;align-items:center;gap:14px;margin-top:22px}
+  .btn{font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;font-weight:700;
+    padding:11px 22px;border-radius:999px;border:none;cursor:pointer;transition:all .15s}
+  .btn.primary{background:var(--accent);color:#fff}
+  .btn.primary:hover{background:#0B5754}
+  .btn.ghost{background:#fff;border:1px solid var(--hair);color:var(--g1)}
+  .btn.ghost:hover{border-color:var(--accent);color:var(--accent)}
+  .btn:disabled{opacity:.35;cursor:default}
+  .counter{font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:1px;color:var(--g2)}
+  .auto{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--g2);cursor:pointer;user-select:none}
+  .kbd{font-family:'Geist Mono',monospace;font-size:10px;color:var(--g3)}
+
+  .commrail{margin:26px 40px 26px;max-width:1120px;width:calc(100% - 80px);align-self:center;
+    background:var(--tealpanel);border-radius:12px;padding:14px 20px}
+  .commrail .ct{font-family:'Geist Mono',monospace;font-size:9.5px;letter-spacing:1.8px;text-transform:uppercase;color:var(--accent);font-weight:700}
+  .commrail .cx{font-size:12.5px;color:var(--ink);line-height:1.55;margin-top:4px}
+  .commrail .cx b{font-weight:700}
+
+  footer{font-family:'Geist Mono',monospace;font-size:9px;letter-spacing:1px;color:var(--g3);text-align:center;padding:0 0 18px}
+  .progress{height:3px;background:var(--hair);border-radius:2px;margin-top:16px;overflow:hidden}
+  .progress i{display:block;height:100%;background:var(--accent);transition:width .25s}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">DestaWorks EMR · Lifecycle Walkthrough · reads with EMR-SPEC-WorkflowsV1 v1.4</div>
+  <h1 id="personaTitle">The Patient.</h1>
+  <div class="dek" id="personaDek"></div>
+</header>
+
+<div class="tabs" id="tabs"></div>
+
+<main>
+  <div class="stage">
+    <div class="card c-teal" id="card">
+      <span class="rel" id="rel"></span>
+      <div class="stepno" id="stepno"></div>
+      <h2 id="title"></h2>
+      <span class="lens" id="lens"></span>
+      <div class="body" id="body"></div>
+      <div class="dies" id="dies"></div>
+    </div>
+    <div class="mapside">
+      <div class="maptitle">The full path — click any step</div>
+      <div class="minimap" id="minimap"></div>
+    </div>
+  </div>
+  <div class="controls">
+    <button class="btn ghost" id="prev">← Back</button>
+    <button class="btn primary" id="next">Next →</button>
+    <span class="counter" id="counter"></span>
+    <span class="kbd">← → keys work too</span>
+    <label class="auto"><input type="checkbox" id="auto"> Auto-play (5s)</label>
+  </div>
+  <div class="progress"><i id="bar" style="width:0%"></i></div>
+</main>
+
+<div class="commrail">
+  <div class="ct">Open communicator — always on, every step of every path</div>
+  <div class="cx"><b>Secure messages + files, both directions, one thread on the patient.</b> The patient writes once; front desk, clinical, and billing each see and reply into the same history, per role. Files — insurance cards, forms, records, statements — travel on the thread and land labeled on the timeline. Never a separate inbox per department, never "please resend that."</div>
+</div>
+
+<footer>DESTAWORKS · TEMPLATE WALKTHROUGH · SYNTHETIC CONTENT · JULY 2026</footer>
+
+<script>
+const P = {
+ patient:{
+  t:"The Patient.", d:"From first click to alumni — one person, one record, every state. The patient types nothing twice and is never more than one tap from their care.",
+  steps:[
+   {c:"c-sea", l:"CRM LENS", r:"R1", t:"Discover", b:"A person finds the practice — website, referral, or phone call. A person record begins with the source remembered, so referral ROI is a query later, not a guess.", d:"The sticky note. The untracked referral. “Did anyone call them back?”"},
+   {c:"c-sea", l:"CRM LENS", r:"R1", t:"Eligibility peek", b:"The website answers in/out-of-network before any form is filled. No one books an appointment they can't afford to keep.", d:"The coverage surprise discovered at the front desk."},
+   {c:"c-sea", l:"CRM → EHR", r:"R1", t:"Register once", b:"Self or assisted: demographics typed once, insurance card and ID photographed, consents signed from the phone, SMS consent captured. A duplicate check runs before any record is created.", d:"Re-keyed demographics and the transposed member ID that becomes a denial in six weeks."},
+   {c:"c-ink", l:"RCM LENS", r:"R2", t:"Verified", b:"Benefits at CPT-code level land in the chart within 24 hours — deductible progress, copays, coverage detail. Cost clarity arrives before care begins.", d:"The shallow VOB and the surprise bill."},
+   {c:"c-teal", l:"EHR LENS", r:"R1", t:"Appointment set", b:"One appointment-type selection drives everything downstream: duration, forms, instruments, reminders, telehealth link. The system does the thinking.", d:"The checklist taped to the front-desk monitor."},
+   {c:"c-teal", l:"EHR · PORTAL", r:"R1–R3", t:"Pre-visit, on the phone", b:"Intake forms and the PHQ-9 completed from the couch. Reminders arrive on the patient's chosen channels, at reasonable hours. A crisis-range score never sits silent — it escalates immediately.", d:"The clipboard, the scanner, and intake data that never becomes data."},
+   {c:"c-teal", l:"EHR LENS", r:"R1/R3", t:"The visit", b:"Telehealth in one tap with no download, or a walk-in already checked in. The session's attention belongs to the patient, not the paperwork.", d:"The 15 minutes of forms before every first appointment."},
+   {c:"c-teal", l:"EHR LENS", r:"R2", t:"After the visit", b:"The note is shared to the portal by default, the next appointment is booked before leaving, prescriptions are on the med list. Nothing ends in “we'll call you.”", d:"Leaving without a next step."},
+   {c:"c-teal", l:"EHR · CRM", r:"R2–R3", t:"Ongoing care, visible", b:"Score trends the patient can see. Messages answered with an owner and an age. Recalls that never forget. This loop repeats through the whole episode — back to step 5 for every next session.", d:"The patient who fell through the crack between “chart” and “contact list.”"},
+   {c:"c-gold", l:"SAFETY", r:"R3", t:"If risk rises — the safety plan", b:"Built together in session, living on the patient's phone with crisis-fast access. Reviewed on cadence until clinically retired — staleness is visible, never silent.", d:"The safety plan in a drawer at the clinic."},
+   {c:"c-ink", l:"EHR LENS", r:"R3", t:"Discharge, with a summary", b:"Goals marked against the treatment plan, a signed summary, records that travel with the patient. Every episode ends on purpose, never by silence.", d:"The chart frozen as “active” forever."},
+   {c:"c-gray", l:"CRM LENS", r:"R3", t:"Alumni — door open", b:"Portal access persists; records access is a right. A return two years later re-opens care on the same record with everything intact — no re-registration, ever.", d:"Starting over as a stranger at a practice that already knows you."}
+  ]},
+ frontdesk:{
+  t:"Ops & Front Desk.", d:"A day shaped like a checklist that runs itself — open with the flags, work six queues, close with tomorrow already ready. A first-week hire runs this without a manual.",
+  steps:[
+   {c:"c-ink", l:"OPEN · 8:45", r:"R1", t:"One screen", b:"Today's flow, eligibility flags, forms gaps, unassigned tasks — the whole morning on one screen, nothing hidden in menus. This is the Monday-morning test.", d:"Opening five tabs to figure out the day."},
+   {c:"c-teal", l:"OPEN · 8:45", r:"R1", t:"Clear the flags first", b:"Failed eligibility re-checks, incomplete packets, today's telehealth links — fixed before the first arrival, so problems meet staff before they meet patients.", d:"Discovering the problem at check-in, in front of the patient."},
+   {c:"c-sea", l:"QUEUE 1", r:"R1", t:"Register & review", b:"New patients typed once, card OCR confirmed by a human, self-registrations approved from a review queue — nothing goes live unreviewed.", d:"Duplicate charts born from a busy Tuesday."},
+   {c:"c-sea", l:"QUEUE 2", r:"R1", t:"Schedule & reschedule", b:"The appointment type does the thinking; unpayable bookings are blocked at the source; a rescheduled appointment stays one thread, counted once.", d:"The booking that was never payable, discovered at denial time."},
+   {c:"c-sea", l:"QUEUE 3", r:"R1", t:"Check-in", b:"Arrivals marked, telehealth lobby watched, missing forms caught at the desk with on-the-spot completion. State machine moves to Checked-in — automations follow.", d:"“Please fill these out again, our system is different.”"},
+   {c:"c-teal", l:"QUEUE 4", r:"R3", t:"Messages routed", b:"Every patient message gets an owner and an age. Clinical content flags to providers; everything else is handled where it lands — in the one thread.", d:"The voicemail box nobody owns."},
+   {c:"c-teal", l:"QUEUE 5", r:"R1", t:"Tasks worked", b:"Recalls, insurance changes, coverage gaps — the practice's whole open-loop inventory in one inbox with due dates. If it's owed, it's a task.", d:"Commitments living in memory and hallway conversations."},
+   {c:"c-teal", l:"QUEUE 6", r:"R2", t:"Documents filed", b:"Faxes and records labeled from a controlled taxonomy, linked to the person, routed for clinical review. Nothing clinical goes unreviewed silently.", d:"The fax tray archaeology."},
+   {c:"c-ink", l:"CLOSE · 5:15", r:"R1", t:"Outcomes marked", b:"No-shows after the grace window, cancellations with reasons. Dual timestamps keep the show rate honest even when marking happens late.", d:"Metrics quietly corrupted by cleanup-day bulk edits."},
+   {c:"c-ink", l:"CLOSE · 5:15", r:"R1", t:"Tomorrow, ready", b:"Gaps filled from the waitlist, recalls queued, scribe coverage confirmed, day-sheet exported as downtime insurance. The day ends with tomorrow already loaded.", d:"The 8 a.m. scramble."}
+  ]},
+ provider:{
+  t:"The Provider.", d:"One cockpit, one loop, time budgets that are requirements — the day ends at zero and the attention stays with the patient.",
+  steps:[
+   {c:"c-ink", l:"THE COCKPIT", r:"R3", t:"One screen runs the day", b:"Today's patients with prep context, unsigned notes, co-signs waiting, documents to review, flagged messages — real-time counts on one screen. A provider who trusts this screen never keeps a paper list.", d:"The private sticky-note system every clinician builds in self-defense."},
+   {c:"c-teal", l:"THE LOOP", r:"R2", t:"Prep — under 60 seconds", b:"Last plan, med list, score trend, flags — readable in the hallway between sessions. The budget is a requirement, telemetry-enforced.", d:"Skimming last week's note while the patient watches."},
+   {c:"c-teal", l:"THE LOOP", r:"R1–R3", t:"The session", b:"Telehealth or in the room. Carry-forward loaded, the scribe drafts live in the template — or the provider documents on the same surface. If risk rises, the safety plan opens right there.", d:"The 9 p.m. documentation shift — 1–2 hours of typing per clinical hour."},
+   {c:"c-teal", l:"THE LOOP", r:"R2", t:"Sign — under 2 minutes", b:"The review surface shows what was drafted, carried forward, and flagged. Golden-thread checks run before signature, not after denial. Auto-save means nothing is ever lost.", d:"The unsigned-note backlog and the compliance email chasing it."},
+   {c:"c-teal", l:"THE LOOP", r:"R2", t:"Between-loop — under 5", b:"Sign-next, tasks due, flagged messages — ordered by consequence, resumable mid-way. Then the next patient. This loop is the whole day.", d:"The seven-minute gap eaten by an eleven-click screen."},
+   {c:"c-sea", l:"WEEKLY LENS", r:"R3", t:"Caseload review — 10 min", b:"The whole panel ranked by attention-need: deteriorating scores, missed visits, overdue plans, silence — each flag showing its reason. No patient slides for six weeks because they stopped being loud.", d:"Finding out at intake-anniversary that someone vanished in March."},
+   {c:"c-sea", l:"WEEKLY LENS", r:"R2", t:"Treatment plans — the thread", b:"Created at intake, reviewed on cadence, every note linking to its goals. Overdue reviews chase the provider before the payer does.", d:"The golden thread that exists only at audit time."},
+   {c:"c-gold", l:"SAFETY", r:"R3", t:"Safety plans — never stale", b:"Active plans surface at every session open; staleness is visible on the cockpit. Retirement is a signed clinical decision, never a lapse.", d:"Crisis plans that quietly expired."},
+   {c:"c-gray", l:"COVERAGE", r:"R3", t:"Coverage mode", b:"Covering a colleague: banner on, auto-expiring access, every covered action attributed. Return to a ten-minute summary of everything that happened.", d:"Two weeks of vacation paid back in two days of archaeology."},
+   {c:"c-ink", l:"DAY END", r:"R2", t:"Cockpit zero", b:"Signed, answered, reviewed — done is visible, and home is on time. That is the design goal stated plainly.", d:"Taking the clinic home in your head every night."}
+  ]},
+ billing:{
+  t:"The Billing Team.", d:"MSO-level, per-practice context. In V1 the platform feeds a clean charge queue; in V2 the whole money loop comes in-house — and the handoff disappears.",
+  steps:[
+   {c:"c-ink", l:"TODAY · V1", r:"R2", t:"Verification desk", b:"CPT-level benefits verification in the chart within 24 hours — AI tooling plus human gap-fill, with cost-per-verification tracked as a KPI.", d:"“Call the payer” as a business process."},
+   {c:"c-ink", l:"TODAY · V1", r:"R1", t:"Eligibility failures", b:"T-48h re-checks fail into a task queue — the patient hears about coverage problems before check-in, never at it.", d:"The termed policy discovered in the waiting room."},
+   {c:"c-teal", l:"TODAY · V1", r:"R2", t:"Charge-ready queue", b:"Charges assemble themselves from signed notes: date of service, place, diagnoses, CPT from the note's allowed set. Never chased, never re-keyed.", d:"Building claims by re-reading charts."},
+   {c:"c-teal", l:"TODAY · V1", r:"R2", t:"Superbills & cash", b:"Cash-pay superbills, card-on-file, statements — the self-pay lane is clean from day one.", d:"The superbill written by hand at month-end."},
+   {c:"c-teal", l:"TODAY · V1", r:"R2", t:"Export & handoff", b:"An in-app queue plus export feeds today's claims tooling — a deliberately temporary bridge that V2 retires.", d:"Nothing dies here yet — this step itself dies in V2."},
+   {c:"c-ink", l:"TODAY · V1", r:"R1", t:"Proof reports", b:"Migration completeness, missing fields, charge-ready lag — the registration wave never leaks a patient, and the numbers prove it.", d:"“I think we got everyone” as a migration report."},
+   {c:"c-gray", l:"ADJACENT", r:"R1", t:"Insurance changes", b:"New policies end-date the old — no past date of service is ever orphaned. Retro-terminations auto-generate the affected-claims list.", d:"The coverage change that orphaned three months of claims."},
+   {c:"c-teal", l:"NEXT · V2", r:"V2", t:"Scrub", b:"Payer rules learned from our own denial history. The engine sees the clinical context natively — the advantage no bolt-on RCM vendor has.", d:"Generic edits that miss payer-specific traps."},
+   {c:"c-teal", l:"NEXT · V2", r:"V2", t:"Submit", b:"The clearinghouse as a dumb pipe — batch submission with redundancy. Intelligence lives on our side of the wire.", d:"Vendor lock-in on the rails."},
+   {c:"c-teal", l:"NEXT · V2", r:"V2", t:"ERA auto-post", b:"Payments land and post against expected contract rates automatically.", d:"Manual posting as a full-time job."},
+   {c:"c-ink", l:"NEXT · V2", r:"V2", t:"Variance flagged", b:"The contract registry knows what each session should pay — underpayment is visible, not absorbed.", d:"The quiet 8% underpayment nobody ever noticed."},
+   {c:"c-ink", l:"NEXT · V2", r:"V2", t:"Denials & learning", b:"Taxonomy-coded worklists routed as tasks, appeal drafts from the note, and every denial trains the scrubber. FPAR and days-in-AR live on our dashboard, not a vendor report.", d:"The denial worked from a spreadsheet, learned by no one."}
+  ]}
+};
+
+let persona="patient", idx=0, timer=null;
+const $=id=>document.getElementById(id);
+
+function renderTabs(){
+  const names={patient:"Patient",frontdesk:"Front Desk",provider:"Provider",billing:"Billing"};
+  $("tabs").innerHTML=Object.keys(P).map(k=>`<button class="tab ${k===persona?'active':''}" onclick="setPersona('${k}')">${names[k]}</button>`).join("");
+}
+function setPersona(k){persona=k;idx=0;render();}
+function render(){
+  const p=P[persona], s=p.steps[idx];
+  $("personaTitle").textContent=p.t; $("personaDek").textContent=p.d;
+  const card=$("card"); card.className="card "+s.c;
+  $("stepno").textContent="STEP "+String(idx+1).padStart(2,"0");
+  $("title").textContent=s.t; $("lens").textContent=s.l;
+  $("rel").textContent=s.r; $("body").textContent=s.b;
+  $("dies").innerHTML="<b>What dies here</b><br>"+s.d;
+  $("minimap").innerHTML=p.steps.map((st,i)=>`
+    <div class="mini ${i===idx?'current':''} ${i<idx?'done':''}" onclick="go(${i})">
+      <span class="dot">${i+1}</span><span class="mt">${st.t}</span><span class="mrel">${st.r}</span>
+    </div>`).join("");
+  $("counter").textContent=(idx+1)+" / "+p.steps.length;
+  $("prev").disabled=idx===0;
+  $("next").textContent=idx===p.steps.length-1?"Restart ↺":"Next →";
+  $("bar").style.width=((idx+1)/p.steps.length*100)+"%";
+  renderTabs();
+  const cur=document.querySelector(".mini.current"); if(cur) cur.scrollIntoView({block:"nearest"});
+}
+function go(i){idx=i;render();}
+function next(){const n=P[persona].steps.length; idx=(idx+1)%n; render();}
+function prev(){if(idx>0){idx--;render();}}
+$("next").onclick=next; $("prev").onclick=prev;
+document.addEventListener("keydown",e=>{
+  if(e.key==="ArrowRight")next();
+  if(e.key==="ArrowLeft")prev();
+});
+$("auto").onchange=function(){
+  if(this.checked){timer=setInterval(next,5000);}
+  else{clearInterval(timer);timer=null;}
+};
+render();
+</script>
+</body>
+</html>
